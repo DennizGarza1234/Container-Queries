@@ -1,0 +1,311 @@
+/* =========================================================
+   Container Queries and :has()
+   Interactive Notification Workspace
+   ========================================================= */
+
+
+/* =========================================================
+   1. RESET
+   ========================================================= */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  padding: 2rem;
+
+  font-family:
+    Inter,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+
+  background: #f1f5f9;
+  color: #1e293b;
+}
+
+
+/* =========================================================
+   2. WORKSPACE GRID
+   ========================================================= */
+
+.workspace-grid {
+  width: min(100%, 1200px);
+  margin-inline: auto;
+
+  display: grid;
+  grid-template-columns:
+    minmax(220px, 1fr)
+    minmax(0, 2fr);
+
+  gap: 2rem;
+  align-items: start;
+}
+
+.sidebar-region,
+.main-region {
+  min-width: 0;
+}
+
+
+/* =========================================================
+   3. REGION TITLES
+   ========================================================= */
+
+.region-title {
+  margin-bottom: 1rem;
+
+  color: #334155;
+
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+
+/* =========================================================
+   4. CONTAINER QUERY CONTEXT
+   ========================================================= */
+
+.notification-container {
+  width: 100%;
+
+  /*
+    Establishes an inline-size container.
+
+    The notification card will respond to the width
+    of this container rather than the viewport.
+  */
+  container-type: inline-size;
+}
+
+
+/* =========================================================
+   5. NOTIFICATION CARD
+   ========================================================= */
+
+.notification-card {
+  --card-background: #ffffff;
+  --card-border: #cbd5e1;
+  --card-text: #1e293b;
+  --card-message: #64748b;
+  --card-visual-background: #e2e8f0;
+  --card-shadow: rgba(15, 23, 42, 0.1);
+
+  width: 100%;
+
+  display: flex;
+  flex-direction: column;
+
+  gap: 1rem;
+  padding: 1.25rem;
+
+  color: var(--card-text);
+  background: var(--card-background);
+
+  border: 1px solid var(--card-border);
+  border-radius: 1rem;
+
+  box-shadow:
+    0 0.5rem 1.5rem var(--card-shadow);
+
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease,
+    opacity 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+
+/* =========================================================
+   6. CARD VISUAL
+   ========================================================= */
+
+.card-visual {
+  width: 100%;
+
+  display: grid;
+  place-items: center;
+
+  padding: 1.5rem;
+
+  background: var(--card-visual-background);
+
+  border-radius: 0.75rem;
+}
+
+.icon {
+  font-size: 2.25rem;
+  line-height: 1;
+}
+
+
+/* =========================================================
+   7. CARD DETAILS
+   ========================================================= */
+
+.card-details {
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+
+  gap: 0.5rem;
+}
+
+.card-title {
+  color: var(--card-text);
+
+  font-size: clamp(1.1rem, 3cqw, 1.5rem);
+  line-height: 1.2;
+}
+
+.card-message {
+  max-width: 65ch;
+
+  color: var(--card-message);
+
+  font-size: clamp(0.875rem, 2cqw, 1rem);
+  line-height: 1.6;
+}
+
+
+/* =========================================================
+   8. CARD ACTIONS
+   ========================================================= */
+
+.card-actions {
+  margin-top: auto;
+}
+
+.action-check {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 0.5rem;
+
+  cursor: pointer;
+
+  color: var(--card-text);
+
+  font-size: 0.9rem;
+  font-weight: 600;
+
+  user-select: none;
+}
+
+.archive-toggle {
+  width: 1.1rem;
+  height: 1.1rem;
+
+  accent-color: #475569;
+
+  cursor: pointer;
+}
+
+
+/* =========================================================
+   9. KEYBOARD ACCESSIBILITY
+   ========================================================= */
+
+.archive-toggle:focus-visible {
+  outline: 3px solid #60a5fa;
+  outline-offset: 3px;
+}
+
+
+/* =========================================================
+   10. STATE-AWARE ARCHIVED CARD
+   ========================================================= */
+
+/*
+  :has() allows the parent notification card to react
+  to the state of its child checkbox.
+
+  Only the card containing the checked checkbox
+  receives these styles.
+*/
+
+.notification-card:has(.archive-toggle:checked) {
+  --card-background: #e2e8f0;
+  --card-border: #94a3b8;
+  --card-text: #64748b;
+  --card-message: #94a3b8;
+  --card-visual-background: #cbd5e1;
+  --card-shadow: rgba(15, 23, 42, 0.05);
+
+  opacity: 0.72;
+}
+
+
+/* =========================================================
+   11. CONTAINER QUERY
+   ========================================================= */
+
+/*
+  Default:
+  The notification card is vertically stacked.
+
+  When the CARD'S CONTAINER reaches 500px:
+  The card becomes a horizontal row.
+*/
+
+@container (min-width: 500px) {
+
+  .notification-card {
+    display: grid;
+
+    grid-template-columns:
+      minmax(100px, 0.75fr)
+      minmax(0, 2fr)
+      auto;
+
+    align-items: center;
+
+    gap: 1.25rem;
+  }
+
+  .card-visual {
+    width: 100%;
+    min-height: 7rem;
+
+    padding: 1rem;
+  }
+
+  .card-details {
+    min-width: 0;
+  }
+
+  .card-actions {
+    margin-top: 0;
+    white-space: nowrap;
+  }
+}
+
+
+/* =========================================================
+   12. HOVER STATES
+   ========================================================= */
+
+.notification-card:hover {
+  box-shadow:
+    0 0.75rem 2rem var(--card-shadow);
+}
+
+
+/* =========================================================
+   13. ARCHIVED HOVER OVERRIDE
+   ========================================================= */
+
+.notification-card:has(.archive-toggle:checked):hover {
+  box-shadow:
+    0 0.5rem 1.25rem var(--card-shadow);
+}
